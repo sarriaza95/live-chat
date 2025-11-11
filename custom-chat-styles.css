@@ -1,0 +1,46 @@
+/* Ajusta tamaño y posición de los botones de acción del chat */
+.slc-actions {
+position: absolute !important;
+right: 0px !important;
+top: 6px !important;
+display: flex !important;
+flex-direction: column !important;
+gap: 4px !important;
+align-items: flex-end !important;
+}
+
+
+/* Reduce el tamaño de cada botón (borrar / bloquear) */
+.slc-actions button,
+.slc-actions .slc-action {
+width: 22px !important;
+height: 22px !important;
+padding: 0 !important;
+border-radius: 50% !important;
+font-size: 12px !important;
+display: flex !important;
+align-items: center !important;
+justify-content: center !important;
+}
+
+
+/* Quita fondo verde y lo deja discreto dentro del área blanca */
+.slc-actions button {
+background-color: #f5f5f5 !important;
+border: 1px solid #ccc !important;
+color: #666 !important;
+transition: all 0.2s ease;
+}
+
+
+.slc-actions button:hover {
+background-color: #e6e6e6 !important;
+color: #000 !important;
+}
+
+
+/* Asegura que el contenedor del mensaje permita ver los botones */
+.slc-msg {
+position: relative !important;
+padding-right: 36px !important;
+}
