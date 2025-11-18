@@ -847,54 +847,6 @@ new SLC_Plugin_V25();
 
 add_action('wp_print_footer_scripts', function () {
 ?>
-<script id="slc-js-inline-v25">
-(function(){ return;
-  function el(q,ctx){return (ctx||document).querySelector(q);}
-  function initials(n){n=(n||'').trim();if(!n)return'?';var p=n.split(/\s+/);return (p[0][0]||'?').toUpperCase();}
-  function escapeHtml(s){return (s||'').replace(/[&<>\"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',\"'\":'&#039;'}[m];});}
-  function renderAttachment(a){ if(!a||!a.url)return''; if(a.type==='image'){return '<div class=\"slc-attach\"><img src=\"'+a.url+'\" alt=\"'+escapeHtml(a.name||'image')+'\"></div>';} if(a.type==='video'){return '<div class=\"slc-attach\"><video src=\"'+a.url+'\" controls></video></div>';} return '<div class=\"slc-attach\"><a href=\"'+a.url+'\" target=\"_blank\" rel=\"noopener\">'+escapeHtml(a.name||'archivo')+'</a></div>'; }
-  function bubbleHTML(m){var t=m.ts?new Date(m.ts*1000).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';return '<div class=\"slc-msg\"><div class=\"slc-avatar\" style=\"background:'+(m.color||'#9aa4af')+'\">'+initials(m.nick)+'</div><div class=\"slc-bubble\"><div class=\"slc-meta\"><strong>'+escapeHtml(m.nick)+'</strong><span>'+t+'</span></div>'+(m.text?'<div class=\"slc-text\">'+escapeHtml(m.text)+'</div>':'')+renderAttachment(m.attachment)+'</div></div>';}
-
-  document.querySelectorAll('.slc-chat-shell').forEach(function(root){
-    if (root.dataset.slcInited==='1') return; root.dataset.slcInited='1';
-    var room='slc_global', max=parseInt(root.dataset.max||'100',10);
-    var list=el('.slc-messages',root), input=el('.slc-input',root), sendBtn=el('.slc-send',root), countEl=el('.slc-count',root);
-    var btnImg=el('.slc-choose-image',root), btnFile=el('.slc-choose-file',root), btnVideo=el('.slc-choose-video',root);
-    var inImg=el('.slc-input-image',root), inFile=el('.slc-input-file',root), inVideo=el('.slc-input-video',root);
-    var nick='Invitado'; var color='#'+(Math.random().toString(16).substring(2,8)); var pendingAttachment=null;
-
-    function presence(){ wp.apiFetch({ url:SLC.root+'/presence?_cb='+Date.now(), method:'POST', data:{room:room,nick:nick}, headers:{'X-WP-Nonce':SLC.nonce} }).then(function(r){ if(r&&r.online) countEl.textContent=r.online; }); }
-    function refresh(){
-      const url = SLC.root + '/messages?room=' + encodeURIComponent(room) + '&limit=' + max + '&_cb=' + Date.now();
-      wp.apiFetch({ url }).then(function(arr){
-        const msgs = arr.slice(-max);
-        const seen = new Set();
-        const unique = [];
-        for (var i=0;i<msgs.length;i++){
-          var m = msgs[i];
-          var key = String(m.id||'') + ':' + String(m.ts||'');
-          if (!seen.has(key)) { seen.add(key); unique.push(m); }
-        }
-        list.innerHTML = unique.map(bubbleHTML).join('');
-        list.scrollTop = list.scrollHeight;
-      });
-    }
-function upload(f,t){ var fd=new FormData(); fd.append('file',f); fd.append('type',t); return fetch(SLC.root+'/upload',{ method:'POST', headers:{'X-WP-Nonce':SLC.nonce}, body:fd }).then(function(r){return r.json();}); }
-    function post(txt){ return wp.apiFetch({ url:SLC.root+'/message', method:'POST', data:{room:room,nick:nick,text:txt,color:color,attachment:pendingAttachment,nonce:SLC.nonce}, headers:{'X-WP-Nonce':SLC.nonce} }); }
-
-    function optimisticAppend(txt,att){ /* no-op to avoid duplicates */ return; } /* var now=Math.floor(Date.now()/1000); var tmp={nick:nick,text:txt,color:color,ts:now,attachment:att||null}; */
-
-    sendBtn.addEventListener('click',function(){ var t=input.value.trim(); if(!t && !pendingAttachment) return; optimisticAppend(t,pendingAttachment); post(t).then(function(){ input.value=''; pendingAttachment=null; refresh(); }).catch(function(){ /* si falla, recarga lista para coherencia */ refresh(); }); });
-    input.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); sendBtn.click(); } });
-
-    if(btnImg){ btnImg.addEventListener('click',function(){ inImg.click(); }); inImg.addEventListener('change',function(){ var f=this.files[0]; if(!f)return; if(f.size>SLC.maxImage){alert('Imagen muy grande (máx 2MB)');return;} upload(f,'image').then(function(r){ if(r&&r.url){ pendingAttachment={type:'image',url:r.url,name:r.name}; } }); }); }
-    if(btnFile){ btnFile.addEventListener('click',function(){ inFile.click(); }); inFile.addEventListener('change',function(){ var f=this.files[0]; if(!f)return; if(f.size>SLC.maxFile){alert('Archivo muy grande (máx 5MB)');return;} upload(f,'file').then(function(r){ if(r&&r.url){ pendingAttachment={type:'file',url:r.url,name:r.name}; } }); }); }
-    if(btnVideo){ btnVideo.addEventListener('click',function(){ inVideo.click(); }); inVideo.addEventListener('change',function(){ var f=this.files[0]; if(!f)return; if(f.size>SLC.maxVideo){alert('Video muy grande (máx 10MB)');return;} upload(f,'video').then(function(r){ if(r&&r.url){ pendingAttachment={type:'video',url:r.url,name:r.name}; } }); }); }
-
-    refresh(); presence(); setInterval(refresh,3000); setInterval(presence,8000);
-  });
-})();
-</script>
 <script id="slc-js-inline-v25-new">
 (function(){
   // Ghost icon used for avatars
@@ -1219,6 +1171,7 @@ function upload(f,t){ var fd=new FormData(); fd.append('file',f); fd.append('typ
         // refresh slightly so the server has time to persist the message.
         inputEl.value = '';
         pendingAttachment = null;
+        refresh();
         setTimeout(refresh, 1000);
       }).catch(function(){
         // On error, force an immediate refresh to maintain consistency
