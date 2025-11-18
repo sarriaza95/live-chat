@@ -198,7 +198,7 @@ CSS;
     border:2px solid #fff;
 }
 /* Vertical avatar panel (ghost colour palette) */
-.slc-avatar-panel{
+/*.slc-avatar-panel{
     position:absolute;
     top:50%;
     right:-60px;
@@ -227,7 +227,7 @@ CSS;
 }
 .slc-avatar-panel .slc-avatar-option.active{
     border-color:#2f3a4a;
-}
+}*/
 /* Moderation controls inside each message */
 .slc-actions{
     position:absolute;
@@ -297,14 +297,54 @@ CSS;
     overflow:hidden;
 }
 /* Top bar: white with bottom border; online counter in green pill */
+/* Top bar tipo Figma */
 .slc-topbar{
+    position:relative;
     background:#fff;
     color:#000;
     border-bottom:1px solid #ddd;
+    padding:18px 14px 10px; /* un poco más de padding arriba para la pastilla */
+    font-family:inherit;
+}
+
+/* Título Live chat alineado a la izquierda */
+.slc-title{
     font-size:16px;
     font-weight:700;
-    padding:10px 14px;
 }
+
+/* Pastilla de “usuarios online” centrada arriba */
+.slc-users{
+    position:absolute;
+    top:0;
+    left:50%;
+    transform:translate(-50%, -50%);
+    background:#caff57;
+    border-radius:999px;
+    padding:4px 12px;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12px;
+    font-weight:600;
+    color:#000;
+    box-shadow:0 2px 4px rgba(0,0,0,0.15);
+}
+
+/* Icono de usuario dentro de la pastilla */
+.slc-users-icon svg{
+    width:14px;
+    height:14px;
+    stroke:#000;
+    fill:none;
+    stroke-width:1.7;
+}
+
+/* Número (ej. 6.6K) */
+.slc-count{
+    display:inline-block;
+}
+
 .slc-users{
     background:#caff57;
     color:#000;
@@ -315,7 +355,7 @@ CSS;
 }
 /* Messages area: light background and no bubble boxes; names inherit colour */
 .slc-messages{
-    background:#f7f8f8;
+    background:#f7f8f8; /* CAMBIO: Fondo gris claro, similar a Figma */
     padding:16px;
     display:flex;
     flex-direction:column;
@@ -333,11 +373,20 @@ CSS;
     height:32px;
     border-radius:50%;
     font-size:20px;
+    /* CAMBIO: Fondo blanco para el círculo del avatar */
+    background:#fff;
+    border:1px solid #d9d9d9; /* Se agrega un borde ligero para que resalte en el fondo gris */
     display:flex;
     align-items:center;
     justify-content:center;
     color:#fff;
     flex:none;
+}
+.slc-avatar img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    padding:4px; /* Pequeño padding para que el icono no toque el borde blanco */
 }
 .slc-bubble{
     border:none;
@@ -423,6 +472,12 @@ CSS;
     align-items:center;
     justify-content:center;
     cursor:pointer;
+}
+.slc-user-info .slc-avatar-btn img{
+    width:100%;
+    height:100%;
+    object-fit:contain;
+    padding:8px; /* Pequeño padding para la imagen de previsualización */
 }
 .slc-user-info .slc-avatar-btn::after{
     content:'+';
@@ -560,6 +615,83 @@ CSS;
 .slc-joinbox{
     display:none !important;
 }
+/* Overlay centrado */
+.slc-avatar-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.25);
+    z-index:500;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* Caja tipo "móvil" */
+.slc-avatar-overlay-inner{
+    background:#fff;
+    border:2px solid #000;
+    border-radius:24px;
+    padding:16px 12px 10px;
+    max-width:360px;
+    width:90%;
+    max-height:520px;
+    box-shadow:0 4px 12px rgba(0,0,0,0.18);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    overflow-y:auto;
+}
+
+/* Grilla de avatares */
+.slc-avatar-grid{
+    display:grid;
+    grid-template-columns:repeat(6, 1fr);
+    gap:6px;
+    width:100%;
+}
+
+/* Botón de avatar: círculo de color */
+.slc-avatar-option{
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    border:2px solid transparent;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    cursor:pointer;
+    overflow:hidden;
+}
+
+.slc-avatar-option img{
+    width:70%;
+    height:70%;
+    object-fit:contain;
+    display:block;
+    pointer-events:none; /* para evitar que el img bloquee clics */
+}
+
+/* Seleccionado: borde negro */
+.slc-avatar-option.slc-avatar-active{
+    border-color:#000;
+}
+
+/* Botón de cerrar */
+.slc-avatar-closebtn{
+    margin-top:10px;
+    width:32px;
+    height:32px;
+    border-radius:50%;
+    border:2px solid #000;
+    background:#caff57;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:18px;
+    font-weight:700;
+    cursor:pointer;
+}
+
 CSS;
         wp_add_inline_style('slc-inline', $extra_css);
 
@@ -568,18 +700,27 @@ CSS;
 
         wp_register_script('slc-js-v25', '', [], '0.2.5', true);
         wp_enqueue_script('slc-js-v25');
-        // Prepare the palette of selectable avatars for the front‑end.  Each entry
-        // defines an identifier and a colour.  A ghost emoji will be rendered
-        // inside these coloured circles client‑side.
+        
+        // Modificación: Definición de la paleta con IDs de figura y colores exactos
+        // Asumimos que hay 23 iconos por carpeta de color (como se ve en la imagen).
+        $figure_ids = [];
+        for ($i = 1; $i <= 23; $i++) {
+            $figure_ids[] = 'icono'.$i;
+        }
+
         $avatars = [
-            ['id' => 'green',  'color' => '#6AC30D'],
-            ['id' => 'blue',   'color' => '#30A9DE'],
-            ['id' => 'purple', 'color' => '#9B59B6'],
-            ['id' => 'orange', 'color' => '#E67E22'],
-            ['id' => 'red',    'color' => '#E74C3C'],
-            ['id' => 'pink',   'color' => '#D2527F'],
-            ['id' => 'yellow', 'color' => '#F1C40F'],
+            // Los IDs deben coincidir con los nombres de tus carpetas (sin tilde): iconos_rojos, etc.
+            ['id' => 'rojos',    'color' => '#FF7D7D', 'figures' => $figure_ids], 
+            ['id' => 'verdes',   'color' => '#A4FEA7', 'figures' => $figure_ids],
+            ['id' => 'rosados',  'color' => '#F8BBFF', 'figures' => $figure_ids],
+            ['id' => 'celestes', 'color' => '#83DDF8', 'figures' => $figure_ids],
+            ['id' => 'naranjas', 'color' => '#FD8D5D', 'figures' => $figure_ids],
+            ['id' => 'morados',  'color' => '#C8A4FE', 'figures' => $figure_ids],
         ];
+
+        // URL base para los avatares: [base]/iconos_[color_id]/[figure_id].png
+        $avatar_base_url = plugins_url('assets/', __FILE__);
+
         wp_localize_script('slc-js-v25', 'SLC', [
             'root'     => esc_url_raw( rest_url(self::NS) ),
             'nonce'    => wp_create_nonce('wp_rest'),
@@ -588,6 +729,7 @@ CSS;
             'maxVideo' => 10*1024*1024,
             'is_admin' => current_user_can('manage_options'),
             'avatars'  => $avatars,
+            'avatar_base_url' => $avatar_base_url, // NUEVO: URL base para JS
         ]);
     }
 
@@ -604,7 +746,19 @@ CSS;
 
         ob_start(); ?>
         <div class="slc-chat-shell" data-room="<?php echo esc_attr($room); ?>" data-max="<?php echo intval($a['max']); ?>" data-require-join="<?php echo $require_join?'1':'0'; ?>">
-            <div class="slc-topbar"><div>Live chat</div><div class="slc-users"><span class="slc-count">0</span> online</div></div>
+            <div class="slc-topbar">
+                <div class="slc-title">Live chat</div>
+                <div class="slc-users">
+                    <span class="slc-users-icon">
+                        <!-- icono usuario simple -->
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="8" r="3"></circle>
+                            <path d="M5 19c0-3 2.5-5 7-5s7 2 7 5"></path>
+                        </svg>
+                    </span>
+                    <span class="slc-count">0</span>
+                </div>
+            </div>
             <div class="slc-messages" aria-live="polite"></div>
 
             <div class="slc-composer">
@@ -698,6 +852,7 @@ CSS;
                 'text'      => get_post_meta($p->ID,'text',true),
                 'color'     => get_post_meta($p->ID,'color',true),
                 'avatar'    => get_post_meta($p->ID,'avatar',true),
+                'figure_id' => get_post_meta($p->ID,'figure_id',true), // MODIFICADO: Cargar figure_id
                 'deleted'   => (bool)get_post_meta($p->ID,'deleted',true),
                 'ts'        => get_post_time('U',true,$p),
                 'attachment'=> $att?json_decode($att,true):null,
@@ -716,6 +871,7 @@ CSS;
         $room  = sanitize_text_field($req->get_param('room'));
         $nick  = sanitize_text_field($req->get_param('nick'));
         $avatar= sanitize_text_field($req->get_param('avatar'));
+        $figure= sanitize_text_field($req->get_param('figure_id')); // MODIFICADO: Obtener figure_id
         $text  = trim(wp_strip_all_tags($req->get_param('text')));
         $attachment = $req->get_param('attachment');
         $iphash = wp_hash($_SERVER['REMOTE_ADDR']??'x');
@@ -745,6 +901,7 @@ CSS;
         update_post_meta($id,'text',$text);
         update_post_meta($id,'color',$color);
         update_post_meta($id,'avatar',$avatar);
+        update_post_meta($id,'figure_id',$figure); // MODIFICADO: Guardar figure_id
         update_post_meta($id,'iphash',$iphash);
         update_post_meta($id,'expires_at', time()+self::EXPIRE_TTL);
         if($attachment){
@@ -756,6 +913,7 @@ CSS;
             'text'      => $text,
             'color'     => $color,
             'avatar'    => $avatar,
+            'figure_id' => $figure, // MODIFICADO: Devolver figure_id
             'ts'        => time(),
             'attachment'=> $attachment,
         ]);
@@ -849,8 +1007,14 @@ add_action('wp_print_footer_scripts', function () {
 ?>
 <script id="slc-js-inline-v25-new">
 (function(){
-  // Ghost icon used for avatars
-  const ghost = '👻';
+  // MODIFICADO: Se elimina el fantasma y se añade la función para generar la URL del icono
+  // Build URL for the avatar image based on the color ID and figure ID
+  function getAvatarUrl(color_id, figure_id){
+    // URL: [base]/iconos_[color_id]/icono[figure_id].png
+    // Ejemplo: /wp-content/plugins/slc/assets/iconos_rojos/icono1.png
+    return SLC.avatar_base_url + 'iconos_' + color_id + '/' + figure_id + '.png';
+  }
+
   // Escape HTML to prevent XSS when rendering untrusted strings
   function escapeHtml(s){
     return (s || '').replace(/[&<>"']/g, function(m){
@@ -868,7 +1032,9 @@ add_action('wp_print_footer_scripts', function () {
   function bubbleHTML(m){
     const t    = m.ts ? new Date(m.ts*1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '';
     const bg   = m.color || '#9aa4af';
-    const avatar = '<div class="slc-avatar" style="background:'+bg+'">'+ghost+'</div>';
+    // MODIFICADO: Renderizar la imagen del avatar en lugar del emoji
+    const avatar_img_url = getAvatarUrl(m.avatar, m.figure_id || 'icono1');
+    const avatar = '<div class="slc-avatar" style="background:'+bg+'"><img src="'+avatar_img_url+'" alt="Avatar"></div>';
     // Colour the nickname to match the avatar colour
     const meta   = '<div class="slc-meta"><strong style="color:'+bg+'">'+escapeHtml(m.nick)+'</strong><span>'+t+'</span></div>';
     const text   = m.deleted ? '<div class="slc-text slc-deleted-msg">Este mensaje fue eliminado por el equipo de moderación.</div>' : (m.text ? '<div class="slc-text">'+escapeHtml(m.text)+'</div>' : '');
@@ -881,7 +1047,7 @@ add_action('wp_print_footer_scripts', function () {
               +'<button type="button" class="slc-ban-btn" title="Expulsar">🚫</button>'
               +'</div>';
     }
-    return '<div class="slc-msg'+delCls+'">'+avatar+'<div class="slc-bubble">'+meta+text+att+'</div>'+actions+'</div>';
+    return '<div class="slc-msg'+delCls+'" data-msg-id="'+m.id+'">'+avatar+'<div class="slc-bubble">'+meta+text+att+'</div>'+actions+'</div>';
   }
   // Display the modal with chat rules.  This overlay shows the
   // enumerated list of rules defined below.  It can be dismissed
@@ -975,9 +1141,13 @@ add_action('wp_print_footer_scripts', function () {
     }catch(e){ user = null; }
     // Provide a random avatar/color if none saved
     function genDefaultUser(){
-      const rnd = Math.floor(Math.random() * SLC.avatars.length);
-      const av  = SLC.avatars[rnd];
-      return { nick:'Invitado', avatar: av.id, color: av.color };
+      const rndColor  = Math.floor(Math.random() * SLC.avatars.length);
+      const avColor   = SLC.avatars[rndColor];
+      // MODIFICADO: Elegir una figura aleatoria de la lista de figuras para ese color
+      const rndFigure = Math.floor(Math.random() * avColor.figures.length);
+      const avFigure  = avColor.figures[rndFigure];
+      // MODIFICADO: Devolver también la figure_id
+      return { nick:'Invitado', avatar: avColor.id, color: avColor.color, figure_id: avFigure };
     }
     // Display overlay prompting the user to join; Figma style
     function showJoinOverlay(){
@@ -1015,56 +1185,109 @@ add_action('wp_print_footer_scripts', function () {
           alert('Debes aceptar las normas para entrar al chat.');
           return;
         }
-        // Use the first palette entry as default avatar/colour
-        const av = SLC.avatars[0];
-        user = { nick: nickVal, avatar: av.id, color: av.color };
+        // MODIFICADO: Asignar color y figura aleatoria al unirse
+        const rndColor  = Math.floor(Math.random() * SLC.avatars.length);
+        const avColor   = SLC.avatars[rndColor];
+        const rndFigure = Math.floor(Math.random() * avColor.figures.length);
+        const avFigure  = avColor.figures[rndFigure];
+        user = { nick: nickVal, avatar: avColor.id, color: avColor.color, figure_id: avFigure }; // NUEVO: figure_id
         try{ localStorage.setItem(storageKey, JSON.stringify(user)); }catch(e){}
         root.removeChild(overlay);
         startChat();
       });
     }
     // Build user info row with greeting and avatar button, plus vertical palette
+    // Build user info row with greeting and avatar button, plus avatar picker overlay
     function createUserUI(){
-      // Remove any existing UI
+      // Eliminar cualquier UI previa
       const old = root.querySelector('.slc-user-info');
       if(old) old.remove();
-      // Info row markup
+
       const info = document.createElement('div');
       info.className = 'slc-user-info';
-      info.innerHTML = '<div class="slc-user-greeting">Hola! '+escapeHtml(user.nick)+'</div>'+
-                       '<div class="slc-avatar-btn">'+ghost+'</div>';
+
+      const avatar_img_url = getAvatarUrl(user.avatar, user.figure_id || 'icono1');
+      info.innerHTML =
+        '<div class="slc-user-greeting">Hola! '+escapeHtml(user.nick)+'</div>'+
+        '<div class="slc-avatar-btn"><img src="'+avatar_img_url+'" alt="Avatar"></div>';
+
       root.insertBefore(info, composer);
-      // Set background colour for avatar icon
+
       const avatarBtn = info.querySelector('.slc-avatar-btn');
       avatarBtn.style.background = user.color;
-      // Build vertical palette panel
-      let panel = root.querySelector('.slc-avatar-panel');
-      if(panel) panel.remove();
-      panel = document.createElement('div');
-      panel.className = 'slc-avatar-panel';
-      SLC.avatars.forEach(function(av){
-        const opt = document.createElement('div');
-        opt.className = 'slc-avatar-option';
-        opt.style.background = av.color;
-        opt.textContent = ghost;
-        if(av.id === user.avatar) opt.classList.add('active');
-        opt.addEventListener('click', function(){
-          // Update user colour/avatar
-          user.color  = av.color;
-          user.avatar = av.id;
-          avatarBtn.style.background = av.color;
-          panel.style.display = 'none';
-          // Persist selection
-          try{ localStorage.setItem(storageKey, JSON.stringify(user)); }catch(e){}
+
+      // ------ OVERLAY CON TODA LA GRILLA DE ICONOS ------
+      function openAvatarOverlay(){
+        const existing = document.querySelector('.slc-avatar-overlay');
+        if(existing) existing.remove();
+
+        const overlay = document.createElement('div');
+        overlay.className = 'slc-avatar-overlay';
+
+        const inner = document.createElement('div');
+        inner.className = 'slc-avatar-overlay-inner';
+
+        const grid = document.createElement('div');
+        grid.className = 'slc-avatar-grid';
+
+        // --- GRILLA COMPLETA DE ICONOS ---
+        SLC.avatars.forEach(function(avColor){
+            avColor.figures.forEach(function(figId){
+
+                const opt = document.createElement('div');
+                opt.className = 'slc-avatar-option';
+                opt.style.background = avColor.color;   // círculo de color
+
+                const img = document.createElement('img');
+                img.src = getAvatarUrl(avColor.id, figId);
+                img.alt = 'Avatar';
+                opt.appendChild(img);
+
+                // Marcar activo
+                if(avColor.id === user.avatar && figId === user.figure_id){
+                    opt.classList.add('slc-avatar-active');
+                }
+
+                // Clic: seleccionar avatar
+                opt.addEventListener('click', function(){
+                    user.avatar    = avColor.id;
+                    user.color     = avColor.color;
+                    user.figure_id = figId;
+
+                    // Actualizar avatar del usuario
+                    avatarBtn.style.background = user.color;
+                    avatarBtn.querySelector('img').src = getAvatarUrl(user.avatar, user.figure_id);
+
+                    try{ localStorage.setItem(storageKey, JSON.stringify(user)); }catch(e){}
+
+                    overlay.remove();
+                });
+
+                grid.appendChild(opt);
+            });
         });
-        panel.appendChild(opt);
-      });
-      root.appendChild(panel);
-      // Toggle palette when clicking on avatar button
-      avatarBtn.addEventListener('click', function(){
-        panel.style.display = (panel.style.display === 'flex') ? 'none' : 'flex';
-      });
+
+        const closeBtn = document.createElement('div');
+        closeBtn.className = 'slc-avatar-closebtn';
+        closeBtn.textContent = '✕';
+        closeBtn.addEventListener('click', function(){ overlay.remove(); });
+
+        inner.appendChild(grid);
+        inner.appendChild(closeBtn);
+        overlay.appendChild(inner);
+        document.body.appendChild(overlay);
+
+        overlay.addEventListener('click', function(ev){
+            if(ev.target === overlay) overlay.remove();
+        });
+      }
+
+
+      // Abrir overlay al hacer clic en el muñequito grande
+      avatarBtn.addEventListener('click', openAvatarOverlay);
     }
+
+
     // Ban overlay functions
     let banOverlay = null;
     function showBanOverlay(untilTs){
@@ -1150,34 +1373,64 @@ add_action('wp_print_footer_scripts', function () {
       return fetch(SLC.root+'/upload', { method:'POST', headers:{ 'X-WP-Nonce': SLC.nonce }, body: fd }).then(function(res){ return res.json(); });
     }
     // Send message. Append optimistic bubble, send to backend, then clear input. Do not refresh immediately (auto refresh will run)
+    // Send message. Append optimistic bubble, send to backend, then clear input.
+    // Eliminamos el mensaje temporal cuando llega la respuesta del servidor
     function sendMessage(){
-      const txt = inputEl.value.trim();
-      if(!txt && !pendingAttachment) return;
-      const nowTs = Math.floor(Date.now()/1000);
-      const tmpMsg = {
-        id: 'tmp-'+nowTs,
-        nick: user.nick,
-        color: user.color,
-        deleted: false,
-        text: txt,
-        avatar: user.avatar,
-        ts: nowTs,
-        attachment: pendingAttachment
-      };
-      messagesEl.insertAdjacentHTML('beforeend', bubbleHTML(tmpMsg));
-      messagesEl.scrollTop = messagesEl.scrollHeight;
-      wp.apiFetch({ url:SLC.root+'/message', method:'POST', data:{ room: room, nick: user.nick, text: txt, color: user.color, avatar: user.avatar, attachment: pendingAttachment, nonce: SLC.nonce }, headers:{ 'X-WP-Nonce': SLC.nonce } }).then(function(){
-        // Clear input and attachment after successfully posting.  Delay the
-        // refresh slightly so the server has time to persist the message.
-        inputEl.value = '';
-        pendingAttachment = null;
-        refresh();
-        setTimeout(refresh, 1000);
-      }).catch(function(){
-        // On error, force an immediate refresh to maintain consistency
-        refresh();
-      });
+        const txt = inputEl.value.trim();
+        if(!txt && !pendingAttachment) return;
+
+        const nowTs = Math.floor(Date.now()/1000);
+        const tmpId = 'tmp-'+nowTs;
+
+        const tmpMsg = {
+            id: tmpId,                 // 👈 usamos tmpId
+            nick: user.nick,
+            color: user.color,
+            deleted: false,
+            text: txt,
+            avatar: user.avatar,
+            figure_id: user.figure_id,
+            ts: nowTs,
+            attachment: pendingAttachment
+        };
+
+        // Render optimista
+        messagesEl.insertAdjacentHTML('beforeend', bubbleHTML(tmpMsg));
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+
+        wp.apiFetch({ 
+            url: SLC.root + '/message', 
+            method: 'POST', 
+            data: { 
+            room: room, 
+            nick: user.nick, 
+            text: txt, 
+            color: user.color, 
+            avatar: user.avatar, 
+            figure_id: user.figure_id,
+            attachment: pendingAttachment, 
+            nonce: SLC.nonce 
+            }, 
+            headers: { 'X-WP-Nonce': SLC.nonce } 
+        }).then(function(resp){
+            // Limpiar input y adjunto
+            inputEl.value = '';
+            pendingAttachment = null;
+
+            // 🔥 Borrar el mensaje temporal
+            const tmpEl = messagesEl.querySelector('.slc-msg[data-msg-id="'+tmpId+'"]');
+            if (tmpEl) tmpEl.remove();
+
+            // Actualizar desde el servidor (solo queda el mensaje real)
+            refresh();
+        }).catch(function(){
+            // En error, refrescamos para sincronizar con el servidor
+            const tmpEl = messagesEl.querySelector('.slc-msg[data-msg-id="'+tmpId+'"]');
+            if (tmpEl) tmpEl.remove();
+            refresh();
+        });
     }
+
     // Start chat after user exists. Setup UI, periodic refresh/presence, event handlers
     function startChat(){
       createUserUI();
@@ -1204,6 +1457,16 @@ add_action('wp_print_footer_scripts', function () {
     // shortcode has require_join="1" or the saved nickname is the default
     // "Invitado", we will discard the stored user and show the join overlay.
     if(user){
+      // MODIFICADO: Si se recupera el usuario pero falta figure_id (por ser un usuario antiguo), se asigna uno aleatorio
+      if(!user.figure_id){
+          const avColor = SLC.avatars.find(a => a.id === user.avatar);
+          if(avColor && avColor.figures.length > 0){
+              const rndFigure = Math.floor(Math.random() * avColor.figures.length);
+              user.figure_id  = avColor.figures[rndFigure];
+              // Persist selection
+              try{ localStorage.setItem(storageKey, JSON.stringify(user)); }catch(e){}
+          }
+      }
       const forceJoinAttr = root.dataset.requireJoin === '1';
       const isDefaultNick = user.nick === 'Invitado';
       if(forceJoinAttr || isDefaultNick){
@@ -1230,3 +1493,4 @@ if (function_exists('add_action')) {
         return $result;
     }, 15);
 }
+// Fin de la clase SLC_Plugin_V25, que ya estaba definida al inicio.
